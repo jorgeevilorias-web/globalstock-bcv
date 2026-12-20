@@ -1,0 +1,33 @@
+name: Actualizar Tasas BCV Diario
+
+on:
+  schedule:
+    # Corre todos los días a las 8:00 AM y 6:00 PM hora Venezuela
+    - cron: "0 12,22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-bcv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repo
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Leer tasas desde bcv.org.ve
+        run: node actualizar_bcv.mjs
+
+      - name: Guardar bcv.json en el repo
+        run: |
+          git config user.name "globalstock-bcv-bot"
+          git config user.email "bot@globalstockve.com"
+          git add bcv.json
+          git diff --cached --quiet || git commit -m "chore: actualizar tasas BCV"
+          git push
